@@ -6,9 +6,9 @@ namespace Algoritmid4.Maze
     {
         static void Main()
         {
-            var maze = new Maze(200);
-            if (maze[0, 0] == null)
-                Console.WriteLine("tere");
+            var maze = new Maze();
+            maze.ReadData(Console.In);
+            maze.EliminateDeadEnds();
 
             var l = new List<int>();
             l.Add(1);
