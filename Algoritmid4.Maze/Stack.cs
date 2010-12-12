@@ -5,7 +5,7 @@ namespace Algoritmid4.Maze
     /// <summary>
     /// Andmestruktuur magasin, mis hoiab oma elemente lingitud listina.
     /// Magasin tagastab elemente vastupidises järjekorras sellele, millises
-    /// nad sisse anti (pinu).
+    /// nad sisse anti.
     /// </summary>
     /// <typeparam name="T">Suudab hoida suvalist andmetüüpi.</typeparam>
     public class Stack<T>
