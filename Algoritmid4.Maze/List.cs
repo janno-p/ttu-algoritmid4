@@ -23,7 +23,7 @@ namespace Algoritmid4.Maze
         /// Loob uue dünaamilise massiivi algse suurusega n O(1).
         /// </summary>
         /// <param name="initialSize">Massiivi algne suurus.</param>
-        public List(int initialSize)
+        public List(int initialSize = 10)
         {
             this.initialSize = initialSize < 1 ? 1 : initialSize;
             size = initialSize;
@@ -85,6 +85,27 @@ namespace Algoritmid4.Maze
             if (index < 0 || index >= Length)
                 throw new IndexOutOfRangeException();
             items[index] = value;
+        }
+
+        /// <summary>
+        /// Otsib massiivist etteantud elemendi asukoha O(n).
+        /// </summary>
+        /// <param name="item">Otsitav element.</param>
+        /// <returns>Elemendi asukoht massiivis või -1 kui ei leitud.</returns>
+        public int Find(T item)
+        {
+            for (var i = 0; i < Length; i++)
+            {
+                if (typeof(T).IsValueType)
+                {
+                    if (Equals(items[i], item))
+                        return i;
+                    continue;
+                }
+                if ((object)items[i] == (object)item)
+                    return i;
+            }
+            return -1;
         }
 
         /// <summary>
