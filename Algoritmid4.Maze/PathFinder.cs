@@ -20,11 +20,20 @@ namespace Algoritmid4.Maze
 
         public void Find()
         {
+            maze.SourceCell.IsVisited = true;
+
             var sourceNode = new PathNode { Cell = maze.SourceCell, Distance = 0 };
             path.Push(sourceNode);
+
+            var resultNode = DoNextIteration(sourceNode);
+            while (resultNode != null)
+            {
+                resultNode.Cell.IsInPath = true;
+                resultNode = resultNode.BeginningNode;
+            }
         }
 
-        private void DoNextIteration(PathNode previousNode)
+        private PathNode DoNextIteration(PathNode previousNode)
         {
             PathNode currentNode = null;
 
@@ -34,15 +43,12 @@ namespace Algoritmid4.Maze
                 var originCell = node.BeginningNode == null ? null : node.BeginningNode.Cell;
                 foreach (var cell in node.Cell.BoundedCells)
                 {
-                    if (cell == null || cell == originCell)
+                    if (cell == null || cell == originCell || cell.IsClosed || cell.IsVisited)
                         continue;
 
-                    var cellNode = new PathNode
-                    {
-                        BeginningNode = node,
-                        Cell = cell,
-                        Distance = node.Distance + 1
-                    };
+                    cell.IsVisited = true;
+
+                    var cellNode = new PathNode { BeginningNode = node, Cell = cell, Distance = node.Distance + 1 };
 
                     if (currentNode == null)
                         path.Push(cellNode);
@@ -52,11 +58,14 @@ namespace Algoritmid4.Maze
                     currentNode = cellNode;
 
                     if (cell == maze.TargetCell)
-                        return;
+                        return cellNode;
                 }
 
                 node = node.NextSiblingNode;
             }
+
+            var nextNode = path.Peek();
+            return nextNode == previousNode ? null : DoNextIteration(nextNode);
         }
     }
 }

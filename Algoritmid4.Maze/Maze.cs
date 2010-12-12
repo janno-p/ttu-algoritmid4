@@ -7,13 +7,22 @@ namespace Algoritmid4.Maze
     {
         private int dimension;
         private Cell[] cells;
+        private char[] outputData;
 
         public Cell SourceCell { get; private set; }
         public Cell TargetCell { get; private set; }
 
-        public void ReadData(TextReader reader)
+        public bool ReadData(TextReader reader)
         {
-            dimension = Convert.ToInt32(reader.ReadLine());
+            try
+            {
+                dimension = Convert.ToInt32(reader.ReadLine());
+            }
+            catch (FormatException)
+            {
+                Console.WriteLine("Labürindi dimensiooni ei olnud võimalik lugeda.");
+                return false;
+            }
 
             var count = dimension * dimension;
             cells = new Cell[count];
@@ -21,11 +30,14 @@ namespace Algoritmid4.Maze
                 cells[i] = new Cell();
 
             var width = 2 * dimension + 1;
+            outputData = new char[width * width];
             for (var i = 0; i < width; i++)
             {
                 for (var j = 0; j < width; j++)
                 {
                     var c = (char)reader.Read();
+
+                    outputData[i * width + j] = c;
 
                     // Esimene/viimane tulp/rida ja seinade ristumiskohad ei paku huvi
                     if (i == 0 || i == width - 1 || j == 0 || j == width - 1 || (i % 2 == 0 && j % 2 == 0))
@@ -58,6 +70,20 @@ namespace Algoritmid4.Maze
                 }
                 reader.ReadLine();
             }
+
+            if (SourceCell == null)
+            {
+                Console.WriteLine("Andmetes puudub lähtepunkt");
+                return false;
+            }
+
+            if (TargetCell == null)
+            {
+                Console.WriteLine("Andmetes puudub sihtpunkt");
+                return false;
+            }
+
+            return true;
         }
 
         public void EliminateDeadEnds()
@@ -77,42 +103,39 @@ namespace Algoritmid4.Maze
 
         public void PrintData(TextWriter writer)
         {
-            /*
-             * for (int i = 0; i < 2 * m_dimension + 1; i++)
-		out << "X";
-	out << endl;
+            var width = 2 * dimension + 1;
 
-	for (int i = 0; i < m_dimension; i++)
-	{
-		out << "X";
-		for (int j = 0; j < m_dimension; j++)
-		{
-			Cell* cell = m_cells[i * m_dimension + j];
+            for (var i = 0; i < cells.Length; i++)
+            {
+                if (cells[i] == SourceCell || cells[i] == TargetCell)
+                    continue;
 
-			if (cell == m_beginCell) out << "B";
-			else if (cell == m_endCell) out << "F";
-			else if (cell->IsClosed()) out << "=";
-			else out << " ";
+                var x = 2 * (i / dimension) + 1;
+                var y = 2 * (i % dimension) + 1;
 
-			Cell* east = cell->GetEast();
-			if (east == 0) out << "X";
-			else if (east->IsClosed() || cell->IsClosed()) out << "=";
-			else out << " ";
-		}
-		out << endl << "X";
-		for (int j = 0; j < m_dimension; j++)
-		{
-			Cell* cell = m_cells[i * m_dimension + j];
+                if (cells[i].IsInPath)
+                {
+                    outputData[x * width + y] = '*';
+                    if (cells[i].South != null && cells[i].South.IsInPath) outputData[(x + 1) * width + y] = '*';
+                    if (cells[i].North != null && cells[i].North.IsInPath) outputData[(x - 1) * width + y] = '*';
+                    if (cells[i].East != null && cells[i].East.IsInPath) outputData[x * width + (y + 1)] = '*';
+                    if (cells[i].West != null && cells[i].West.IsInPath) outputData[x * width + (y - 1)] = '*';
+                    continue;
+                }
 
-			Cell* south = cell->GetSouth();
-			if (south == 0) out << "X";
-			else if (south->IsClosed() || cell->IsClosed()) out << "=";
-			else out << " ";
+                if (cells[i].IsVisited)
+                {
+                    outputData[x * width + y] = '.';
+                    if (cells[i].South != null && cells[i].South.IsVisited) outputData[(x + 1) * width + y] = '.';
+                    if (cells[i].East != null && cells[i].East.IsVisited) outputData[x * width + (y + 1)] = '.';
+                    if (cells[i].North == SourceCell || cells[i].North == TargetCell) outputData[(x - 1) * width + y] = '.';
+                    if (cells[i].West == SourceCell || cells[i].West == TargetCell) outputData[x * width + (y - 1)] = '.';
+                    continue;
+                }
+            }
 
-			out << "X";
-		}
-		out << endl;
-	}*/
+            for (var i = 0; i < width; i++)
+                writer.WriteLine(outputData, i * width, width);
         }
     }
 }

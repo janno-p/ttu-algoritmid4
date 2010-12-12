@@ -63,5 +63,17 @@ namespace Algoritmid4.Maze
 
             return node.Value;
         }
+
+        /// <summary>
+        /// Väljastab magasini viimasena sisestatud elemendi, ilma seda eemaldamata O(1).
+        /// </summary>
+        /// <returns>Magasini viimasena sisestatud element.</returns>
+        public T Peek()
+        {
+            if (IsEmpty)
+                throw new IndexOutOfRangeException("Magasin on tühi");
+
+            return rootNode.Value;
+        }
     }
 }

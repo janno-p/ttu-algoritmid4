@@ -2,15 +2,22 @@ namespace Algoritmid4.Maze
 {
     public class Cell
     {
-        public const int NorthBound = 0;
-        public const int SouthBound = 1;
-        public const int EastBound = 2;
-        public const int WestBound = 3;
+        private const int NorthBound = 0;
+        private const int SouthBound = 1;
+        private const int EastBound = 2;
+        private const int WestBound = 3;
 
         private readonly Cell[] boundedCells = new Cell[4];
 
         public bool IsClosed { get; set; }
+        public bool IsVisited { get; set; }
+        public bool IsInPath { get; set; }
         public Cell[] BoundedCells { get { return boundedCells; } }
+
+        public Cell North { get { return BoundedCells[NorthBound]; } }
+        public Cell South { get { return BoundedCells[SouthBound]; } }
+        public Cell East { get { return BoundedCells[EastBound]; } }
+        public Cell West { get { return BoundedCells[WestBound]; } }
 
         public bool IsDeadEnd
         {
